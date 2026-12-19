@@ -61,23 +61,14 @@ targets:
         ENABLE_BITCODE: NO
         CODE_SIGN_STYLE: Automatic
         SKIP_INSTALL: YES
+    preBuildScripts:
+      - name: Build WireGuard Go Bridge
+        script: |
+          GO_DIR="${BUILD_DIR%Build/*}SourcePackages/checkouts/wireguard-apple/Sources/WireGuardKitGo"
+          if [ -d "$GO_DIR" ]; then cd "$GO_DIR" && SDKROOT=iphoneos /usr/bin/make; else echo "WireGuardKitGo not found at $GO_DIR"; ls "${BUILD_DIR%Build/*}SourcePackages/checkouts" || true; exit 1; fi
     dependencies:
-      - target: WireGuardGoBridgeiOS
       - package: WireGuardKit
         product: WireGuardKit
-  # WireGuardKit không tự build wireguard-go-bridge qua SPM (giới hạn SPM),
-  # phải có external build target chạy make trong Sources/WireGuardKitGo,
-  # cần Go trên máy build (CI: brew install go).
-  WireGuardGoBridgeiOS:
-    type: legacy
-    platform: iOS
-    legacy:
-      toolPath: /usr/bin/make
-      workingDirectory: "${BUILD_DIR%Build/*}SourcePackages/checkouts/wireguard-apple/Sources/WireGuardKitGo"
-      passBuildSettingsInEnvironment: true
-    settings:
-      base:
-        SDKROOT: iphoneos
 schemes:
   VPNMyFree:
     build:

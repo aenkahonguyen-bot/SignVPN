@@ -65,7 +65,7 @@ targets:
       - name: Build WireGuard Go Bridge
         script: |
           GO_DIR="$SRCROOT/Packages/WireGuardKit/Sources/WireGuardKitGo"
-          if [ -d "$GO_DIR" ]; then cd "$GO_DIR" && SDKROOT=iphoneos /usr/bin/make; else echo "WireGuardKitGo not found at $GO_DIR"; ls "${BUILD_DIR%Build/*}SourcePackages/checkouts" || true; exit 1; fi
+          if [ -d "$GO_DIR" ]; then cd "$GO_DIR" && PLATFORM_NAME=iphoneos ARCHS=arm64 SDKROOT="$(xcrun --sdk iphoneos --show-sdk-path)" /usr/bin/make; else echo "WireGuardKitGo not found at $GO_DIR"; ls "${BUILD_DIR%Build/*}SourcePackages/checkouts" || true; exit 1; fi
     dependencies:
       - package: WireGuardKit
         product: WireGuardKit

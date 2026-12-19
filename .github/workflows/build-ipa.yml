@@ -8,11 +8,18 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Show Xcode and schemes
+      - name: Install XcodeGen and Go (WireGuard bridge needs Go)
         run: |
+          brew install xcodegen go || true
+          xcodegen --version
+          go version
+      - name: Generate Xcode project (app + PacketTunnel + WireGuardKit)
+        run: |
+          xcodegen generate
           xcodebuild -version || true
-          ls -la
           xcodebuild -list -project VPNMyFree.xcodeproj || true
+      - name: Resolve Swift packages
+        run: xcodebuild -resolvePackageDependencies -project VPNMyFree.xcodeproj -scheme VPNMyFree
       - name: Build unsigned app
         run: |
           set -o pipefail
@@ -22,15 +29,17 @@ jobs:
           APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
           echo "APP=$APP"
           test -n "$APP"
+          ls -la "$APP/PlugIns" || true
           rm -rf Payload && mkdir -p Payload && cp -R "$APP" Payload/
           zip -r SignVPN-unsigned.ipa Payload
           ls -lh SignVPN-unsigned.ipa
-      - uses: actions/upload-artifact@v4
+      - name: Upload build log
         if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: SignVPN-build-log
           path: build.log
       - uses: actions/upload-artifact@v4
         with:
           name: SignVPN-unsigned-ipa
-          path: SignVPN-unsigned.ipa
+          path: SignVPN-unsigned-ipa

@@ -16,6 +16,10 @@ targets:
       - path: VPNMyFree
         excludes:
           - "**/*.entitlements"
+    preBuildScripts:
+      - name: Restore AppIcon
+        script: |
+          if [ -d "$SRCROOT/icon-parts" ]; then cat "$SRCROOT"/icon-parts/AppIcon-*.b64 | base64 -d > "$SRCROOT/VPNMyFree/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"; fi
     info:
       path: VPNMyFree/Info.plist
     entitlements:

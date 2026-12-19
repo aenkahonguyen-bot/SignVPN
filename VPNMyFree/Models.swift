@@ -140,6 +140,15 @@ struct VPNConfig: Identifiable, Codable, Hashable {
     init(id: UUID = UUID(), name: String, raw: String) {
         self.id = id; self.name = name; self.raw = raw
     }
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id); try c.encode(name, forKey: .name); try c.encode(raw, forKey: .raw)
+        try c.encode(privateKey, forKey: .privateKey); try c.encode(address, forKey: .address)
+        try c.encode(dns, forKey: .dns); try c.encode(publicKey, forKey: .publicKey)
+        try c.encode(endpoint, forKey: .endpoint); try c.encode(allowedIPs, forKey: .allowedIPs)
+        try c.encode(keepalive, forKey: .keepalive); try c.encode(stateCode, forKey: .stateCode)
+        try c.encode(provider, forKey: .provider)
+    }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
@@ -161,7 +170,6 @@ struct VPNConfig: Identifiable, Codable, Hashable {
 
 /// Điều khiển tunnel thật. Cần entitlement NetworkExtension + App Group + ký Apple Developer.
 /// Bản unsigned / chưa có entitlement: iOS sẽ trả lỗi, app hiển thị rõ thay vì giả vờ đã kết nối.
-@MainActor
 final class VPNConnectionManager: ObservableObject {
     @Published var statusText: String = "Chưa kết nối"
     @Published var isConnected: Bool = false
@@ -215,7 +223,7 @@ final class VPNConnectionManager: ObservableObject {
             forName: .NEVPNStatusDidChange, object: mgr.connection, queue: .main
         ) { [weak self] _ in
             guard let self else { return }
-            Task { @MainActor in
+            DispatchQueue.main.async {
                 switch mgr.connection.status {
                 case .connected:
                     self.isConnected = true; self.statusText = "Đã kết nối VPN ✅"

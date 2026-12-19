@@ -124,7 +124,7 @@ struct ContentView: View {
                         configSection
                         Link(destination: URL(string: "https://www.speedtest.net")!) {
                             HStack(spacing: 10) {
-                                Image(systemName: "gauge.with.needle.fill")
+                                Image(systemName: "speedometer")
                                 Text("Đo tốc độ mạng")
                                 Spacer()
                                 Image(systemName: "arrow.up.right.circle.fill")
@@ -198,10 +198,9 @@ struct ContentView: View {
                                              startPoint: .topLeading, endPoint: .bottomTrailing))
                     .frame(width: 92, height: 92)
                     .shadow(color: .cyan.opacity(0.65), radius: 22, x: 0, y: 8)
-                Image(systemName: "shield.lefthalf.filled")
+                Image(systemName: "shield.fill")
                     .font(.system(size: 44, weight: .semibold))
-                    .foregroundStyle(LinearGradient(colors: [SignTheme.blue, SignTheme.sky],
-                                                    startPoint: .top, endPoint: .bottom))
+                    .foregroundColor(SignTheme.blue)
             }
             .onAppear {
                 withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) { pulse = true }
@@ -259,7 +258,7 @@ struct ContentView: View {
     var stateSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                Image(systemName: "mappin.and.ellipse").foregroundStyle(.white)
+                Image(systemName: "mappin.circle.fill").foregroundStyle(.white)
                 Text("Chọn tiểu bang 🇺🇸").font(.title3.bold()).foregroundStyle(.white)
                 Spacer()
                 Text("\(configs.count) config").font(.caption.bold()).foregroundStyle(.white)
@@ -402,7 +401,7 @@ struct StateGuideView: View {
                                 .font(.subheadline.bold()).foregroundStyle(SignTheme.blue)
                         }
 
-                        guideCard(title: "Cách 2 — Proton VPN Free (không chọn tiểu bang)", icon: "atom") {
+                        guideCard(title: "Cách 2 — Proton VPN Free (không chọn tiểu bang)", icon: "lock.shield.fill") {
                             Text("Proton Free không cho chọn tiểu bang/thành phố: hãng tự cấp server, có thể không đúng \(state.name). Không giới hạn dung lượng, hợp dùng lâu dài nếu bạn không cần đúng tiểu bang.")
                             Text("1. Đăng nhập Proton, vào Downloads → WireGuard configuration.")
                             Text("2. Tạo và tải file .conf cho server Mỹ được cấp.")
@@ -468,7 +467,7 @@ struct AddView: View {
                     VStack(spacing: 16) {
                         GlassCard {
                             VStack(alignment: .leading, spacing: 14) {
-                                Label("Thông tin config", systemImage: "doc.badge.plus")
+                                Label("Thông tin config", systemImage: "doc.fill")
                                     .font(.headline).foregroundStyle(SignTheme.deepBlue)
                                 TextField("Tên config (vd Windscribe Los Angeles)", text: $name)
                                     .textFieldStyle(.roundedBorder)
@@ -493,7 +492,7 @@ struct AddView: View {
                         }
                         GlassCard {
                             VStack(alignment: .leading, spacing: 10) {
-                                Label("Hoặc dán nội dung config", systemImage: "text.badge.plus")
+                                Label("Hoặc dán nội dung config", systemImage: "text.alignleft")
                                     .font(.headline).foregroundStyle(SignTheme.deepBlue)
                                 TextEditor(text: $raw).frame(minHeight: 220).font(.caption.monospaced())
                                     .scrollContentBackground(.hidden)
@@ -542,7 +541,7 @@ struct DetailView: View {
                 VStack(spacing: 16) {
                     GlassCard {
                         VStack(alignment: .leading, spacing: 14) {
-                            Label("Tiểu bang", systemImage: "mappin.and.ellipse")
+                            Label("Tiểu bang", systemImage: "mappin.circle.fill")
                                 .font(.headline).foregroundStyle(SignTheme.deepBlue)
                             Picker("Gắn thẻ tiểu bang", selection: $config.stateCode) {
                                 Text("Chưa gắn").tag("")

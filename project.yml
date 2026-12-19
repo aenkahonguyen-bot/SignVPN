@@ -6,12 +6,8 @@ options:
     iOS: "16.0"
   createIntermediateGroups: true
 packages:
-  SwiftAtomics:
-    url: https://github.com/apple/swift-atomics
-    branch: main
   WireGuardKit:
-    url: https://github.com/WireGuard/wireguard-apple
-    branch: master
+    path: Packages/WireGuardKit
 targets:
   VPNMyFree:
     type: application
@@ -68,13 +64,11 @@ targets:
     preBuildScripts:
       - name: Build WireGuard Go Bridge
         script: |
-          GO_DIR="${BUILD_DIR%Build/*}SourcePackages/checkouts/wireguard-apple/Sources/WireGuardKitGo"
+          GO_DIR="$SRCROOT/Packages/WireGuardKit/Sources/WireGuardKitGo"
           if [ -d "$GO_DIR" ]; then cd "$GO_DIR" && SDKROOT=iphoneos /usr/bin/make; else echo "WireGuardKitGo not found at $GO_DIR"; ls "${BUILD_DIR%Build/*}SourcePackages/checkouts" || true; exit 1; fi
     dependencies:
       - package: WireGuardKit
         product: WireGuardKit
-      - package: SwiftAtomics
-        product: Atomics
 schemes:
   VPNMyFree:
     build:

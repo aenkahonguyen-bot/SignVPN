@@ -233,8 +233,7 @@ struct ContentView: View {
                 notice = "Đã tự lấy config \(c.name). Đang gọi kết nối… Nếu iOS chặn, đó là giới hạn ký app/entitlement, không phải thiếu config."
                 await vpn.connect(config: c, state: st)
             } catch {
-                notice = "Chưa tự lấy được config công khai (\(error.localizedDescription)). Bạn có thể nhập config Windscribe một lần cho bang này, sau đó chạm là kết nối."
-                importState = st; showImport = true
+                notice = "Chưa tự lấy được config (\(error.localizedDescription)). Chạm lại bang để app tự thử server khác."
             }
         }
     }

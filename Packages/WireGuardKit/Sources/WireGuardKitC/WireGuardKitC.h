@@ -1,3 +1,5 @@
+#include <sys/types.h>
+#include <stdint.h>
 // SPDX-License-Identifier: MIT
 // Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
 

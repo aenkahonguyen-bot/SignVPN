@@ -65,3 +65,21 @@ Georgia/Atlanta, Virginia/Ashburn, Arizona/Phoenix, Colorado/Denver, Oregon/Port
 Push thư mục này lên repo GitHub của bạn, workflow `.github/workflows/build-ipa.yml` chạy `macos-latest`,
 build app target không ký và đóng gói `SignVPN-unsigned.ipa` (artifact `SignVPN-unsigned-ipa`).
 Muốn VPN chạy thật: mở Xcode, thêm WireGuardKit, bật capabilities, ký bằng Apple Developer account rồi build lên máy thật.
+
+## Engine WireGuard thật (PacketTunnel + WireGuardKit)
+
+- `project.yml` (XcodeGen) sinh project gồm app `VPNMyFree`, app-extension `PacketTunnel`
+  (bundle `com.hoang.vpnmyfree.PacketTunnel`), legacy target `WireGuardGoBridgeiOS`
+  chạy `make` trong `Sources/WireGuardKitGo` của wireguard-apple (cần Go), và SPM
+  package WireGuardKit từ https://github.com/WireGuard/wireguard-apple (branch master).
+- App ghi config WireGuard `.conf` gốc vào App Group `group.com.hoang.vpnmyfree`
+  (key `signvpn.activeWireGuardConfig`) trước khi `startVPNTunnel`;
+  extension đọc, parse bằng type WireGuardKit và `WireGuardAdapter.start(...)`.
+- Entitlements app + extension: NetworkExtension `packet-tunnel-provider`,
+  App Group, keychain access group.
+- CI phải: `brew install xcodegen go`, `xcodegen generate`, resolve packages, rồi build.
+  File workflow trong repo do người dùng tự dán (Muse không ghi được `.github/workflows/*`).
+- Giới hạn: IPA unsigned / ký free Apple ID không có NetworkExtension entitlement
+  nên iOS chặn bật tunnel. Tunnel thật cần Apple Developer Program, bật capability
+  Network Extensions + App Groups cho cả hai bundle ID, ký đúng provisioning profile.
+  Config VPN Gate/OpenVPN không chạy qua engine WireGuard này.

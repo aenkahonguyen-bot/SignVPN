@@ -184,6 +184,11 @@ final class VPNConnectionManager: ObservableObject {
         isBusy = true
         defer { isBusy = false }
         do {
+            // Ghi config .conf gốc vào App Group để PacketTunnel (WireGuardKit) đọc.
+            // VPN Gate/OpenVPN config sẽ bị extension báo lỗi rõ ràng, không giả vờ kết nối.
+            let shared = UserDefaults(suiteName: "group.com.hoang.vpnmyfree")
+            shared?.set(config.raw, forKey: "signvpn.activeWireGuardConfig")
+            shared?.set(state?.label ?? config.name, forKey: "signvpn.activeConfigName")
             let managers = try await NETunnelProviderManager.loadAllFromPreferences()
             let mgr = managers.first ?? NETunnelProviderManager()
             let proto = NETunnelProviderProtocol()

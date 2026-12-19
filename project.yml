@@ -6,9 +6,12 @@ options:
     iOS: "16.0"
   createIntermediateGroups: true
 packages:
+  SwiftAtomics:
+    url: https://github.com/apple/swift-atomics
+    branch: main
   WireGuardKit:
     url: https://github.com/WireGuard/wireguard-apple
-    revision: 2f0f0e8f8b31c46b68b9fb2b36c8a9ba1f2a6b4c
+    branch: master
 targets:
   VPNMyFree:
     type: application
@@ -70,6 +73,8 @@ targets:
     dependencies:
       - package: WireGuardKit
         product: WireGuardKit
+      - package: SwiftAtomics
+        product: Atomics
 schemes:
   VPNMyFree:
     build:

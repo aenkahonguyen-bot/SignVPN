@@ -8,17 +8,28 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Show Xcode
-        run: xcodebuild -version && xcodebuild -list -project VPNMyFree.xcodeproj
+      - name: Show Xcode and schemes
+        run: |
+          xcodebuild -version || true
+          ls -la
+          xcodebuild -list -project VPNMyFree.xcodeproj || true
       - name: Build unsigned app
         run: |
-          xcodebuild -project VPNMyFree.xcodeproj -scheme VPNMyFree -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          set -o pipefail
+          xcodebuild -project VPNMyFree.xcodeproj -scheme VPNMyFree -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee build.log
       - name: Package IPA
         run: |
           APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
+          echo "APP=$APP"
           test -n "$APP"
-          mkdir -p Payload && cp -R "$APP" Payload/
+          rm -rf Payload && mkdir -p Payload && cp -R "$APP" Payload/
           zip -r SignVPN-unsigned.ipa Payload
+          ls -lh SignVPN-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SignVPN-build-log
+          path: build.log
       - uses: actions/upload-artifact@v4
         with:
           name: SignVPN-unsigned-ipa

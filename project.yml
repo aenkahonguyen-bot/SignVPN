@@ -8,7 +8,7 @@ options:
 packages:
   WireGuardKit:
     url: https://github.com/WireGuard/wireguard-apple
-    branch: master
+    revision: 2f0f0e8f8b31c46b68b9fb2b36c8a9ba1f2a6b4c
 targets:
   VPNMyFree:
     type: application
